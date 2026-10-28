@@ -124,20 +124,34 @@ const choiceButtonClass = (isSelected: boolean) =>
       : 'bg-zinc-800 text-stone-50 border border-amber-800/40 hover:bg-zinc-700'
   }`;
 
+/** Numbered counts (1, 2, 3…) are downbeats. The “and” of each beat is an upbeat. */
+type BeatFocus = 'downbeats' | 'upbeats';
+
+const patternForFocus = (beatLabels: string[], focus: BeatFocus): boolean[] =>
+  beatLabels.map((label) => (focus === 'downbeats' ? label !== '+' : label === '+'));
+
 const Strumming: FC = () => {
   const [timeSignature, setTimeSignature] = useState<TimeSignature>('4/4');
   const beats = useMemo(() => BEATS_BY_TIME_SIGNATURE[timeSignature], [timeSignature]);
   const [activeBeats, setActiveBeats] = useState<boolean[]>(() =>
     generatePattern(BEATS_BY_TIME_SIGNATURE['4/4'].length)
   );
+  const [beatFocus, setBeatFocus] = useState<BeatFocus | null>(null);
 
   const handleTimeSignatureChange = (next: TimeSignature) => {
     if (next === timeSignature) return;
     setTimeSignature(next);
+    setBeatFocus(null);
     setActiveBeats(generatePattern(BEATS_BY_TIME_SIGNATURE[next].length));
   };
 
+  const showBeatFocus = (focus: BeatFocus) => {
+    setBeatFocus(focus);
+    setActiveBeats(patternForFocus(beats, focus));
+  };
+
   const randomizePattern = useCallback(() => {
+    setBeatFocus(null);
     setActiveBeats((previous) => generatePattern(beats.length, previous));
   }, [beats.length]);
 
@@ -169,13 +183,31 @@ const Strumming: FC = () => {
               })}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={randomizePattern}
-            className={`${choiceButtonClass(false)} shrink-0`}
-          >
-            Randomize
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              aria-pressed={beatFocus === 'downbeats'}
+              onClick={() => showBeatFocus('downbeats')}
+              className={choiceButtonClass(beatFocus === 'downbeats')}
+            >
+              Downbeats
+            </button>
+            <button
+              type="button"
+              aria-pressed={beatFocus === 'upbeats'}
+              onClick={() => showBeatFocus('upbeats')}
+              className={choiceButtonClass(beatFocus === 'upbeats')}
+            >
+              Upbeats
+            </button>
+            <button
+              type="button"
+              onClick={randomizePattern}
+              className={choiceButtonClass(false)}
+            >
+              Random pattern
+            </button>
+          </div>
         </div>
 
         <div className="border-t border-amber-800/20 pt-4">
