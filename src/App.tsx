@@ -7,14 +7,13 @@ import GuidedLessonsPage from './pages/GuidedLessonsPage';
 import MandolinPage from './pages/MandolinPage';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import './tailwind.css';
 
 const App: FC = () => {
   return (
     <Router>
-      <div className="min-h-screen bg-stone-50 flex flex-col">
+      <div className="min-h-screen flex flex-col">
         <Navbar />
-        <div className="flex-grow">
+        <div className="flex-grow bg-stone-50">
           <Routes>
             <Route path="/" element={<PracticesPage />} />
             <Route path="/practices" element={<PracticesPage />} />

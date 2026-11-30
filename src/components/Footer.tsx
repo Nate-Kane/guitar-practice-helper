@@ -5,7 +5,7 @@ const Footer: FC = () => {
   const navigate = useNavigate();
 
   return (
-    <footer className="bg-amber-900 text-stone-50">
+    <footer className="bg-amber-900 pb-[env(safe-area-inset-bottom)] text-stone-50">
       <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
         <div className="md:flex md:items-center md:justify-between">
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 md:justify-start">

@@ -2,9 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#78350f" />
+    <!-- Same brown as Tailwind amber-900. iOS 26 ignores this; Android and older iOS still use it. -->
+    <meta name="theme-color" content="#7b3306" />
+    <style>
+      html, body { background-color: oklch(41.4% 0.112 45.904); }
+    </style>
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Map My Guitar</title>
     <meta name="description" content="Practice tools for learning the guitar fretboard." />
