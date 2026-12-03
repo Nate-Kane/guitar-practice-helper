@@ -2,11 +2,15 @@ import { FC } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import PracticesPage from './pages/PracticesPage';
 import AdminPage from './pages/AdminPage';
+import BusinessPage from './pages/admin/BusinessPage';
+import ContentPage from './pages/admin/ContentPage';
+import StudentsPage from './pages/admin/StudentsPage';
 import PracticePage from './pages/PracticePage';
 import GuidedLessonsPage from './pages/GuidedLessonsPage';
 import MandolinPage from './pages/MandolinPage';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import AdminGate from './components/admin/AdminGate';
 
 const App: FC = () => {
   return (
@@ -20,7 +24,12 @@ const App: FC = () => {
             <Route path="/practice/:slugOrId" element={<PracticePage />} />
             <Route path="/guided-lessons" element={<GuidedLessonsPage />} />
             <Route path="/mandolin" element={<MandolinPage />} />
-            <Route path="/admin" element={<AdminPage />} />
+            <Route path="/admin" element={<AdminGate />}>
+              <Route index element={<AdminPage />} />
+              <Route path="business" element={<BusinessPage />} />
+              <Route path="students" element={<StudentsPage />} />
+              <Route path="content" element={<ContentPage />} />
+            </Route>
           </Routes>
         </div>
         <Footer />

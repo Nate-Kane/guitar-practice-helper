@@ -1,19 +1,38 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow read access to all documents
-    match /{document=**} {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == 'xRgbgleCNfPsebOBcKTz8wiSNzX2';
+    }
+
+    match /practices/{practiceId} {
       allow read: if true;
+      allow write: if isAdmin();
     }
-    
-    // Allow write access to admin collection only if password is correct
-    match /admin/{document} {
-      allow write: if request.resource.data.password == resource.data.password;
+
+    match /transactions/{transactionId} {
+      allow read, write: if isAdmin();
     }
-    
-    // Allow write access to practices collection; only accessible if you've already been authenticated
-    match /practices/{document} {
-      allow write: if true;
+
+    match /subscriptions/{subscriptionId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /students/{studentId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /curriculum/{itemId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /contentIdeas/{ideaId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /admin/{docId} {
+      allow read, write: if isAdmin();
     }
   }
 }

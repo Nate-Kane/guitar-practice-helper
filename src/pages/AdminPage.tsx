@@ -1,33 +1,19 @@
 import { FC, useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { getFirestore, doc, getDoc } from 'firebase/firestore';
-import { app } from '../firebase';
-import styles from './AdminPage.module.css';
 import { getPractices, addPractice, deletePractice, updatePractice } from '../services/practiceService';
 import { Practice } from '../types/practice';
 import { slugify, normalizeSlugInput } from '../utils/slug';
-
-const BTN_PRIMARY =
-  'inline-flex items-center justify-center rounded-lg text-sm font-medium transition-colors shadow h-9 px-4 text-stone-50 bg-amber-900 hover:bg-amber-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
-
-const BTN_SECONDARY =
-  'inline-flex items-center justify-center rounded-lg text-sm font-medium transition-colors h-9 px-4 border border-amber-900/30 text-amber-900 bg-white hover:bg-amber-100 cursor-pointer disabled:opacity-50';
-
-const BTN_GHOST_ON_DARK =
-  'inline-flex items-center justify-center rounded-lg text-sm font-medium transition-colors h-9 px-4 border border-stone-50/25 text-stone-50 bg-stone-50/5 hover:bg-stone-50/10 cursor-pointer disabled:opacity-50';
-
-const BTN_DANGER =
-  'inline-flex items-center justify-center rounded-lg text-sm font-medium transition-colors h-9 px-4 text-stone-50 bg-red-700 hover:bg-red-800 cursor-pointer disabled:opacity-50';
-
-const INPUT_LIGHT =
-  'w-full rounded-lg border border-amber-900/30 bg-white px-3 py-2 text-sm text-amber-900 placeholder:text-amber-900/40 focus:outline-none focus:ring-2 focus:ring-amber-900/30';
-
-const INPUT_DARK =
-  'w-full rounded-lg border border-stone-50/25 bg-stone-50/5 px-3 py-2 text-sm text-stone-50 placeholder:text-stone-50/40 focus:outline-none focus:ring-2 focus:ring-stone-50/30';
-
-const TEXTAREA_DARK = `${INPUT_DARK} min-h-[100px] resize-y`;
-
-const LABEL_DARK = 'block text-sm font-semibold text-stone-50 mb-1.5';
+import {
+  ADMIN_PAGE,
+  BTN_DANGER,
+  BTN_GHOST_ON_DARK,
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  ERROR_BANNER,
+  INPUT_DARK,
+  INPUT_LIGHT,
+  LABEL_DARK,
+  TEXTAREA_DARK,
+} from '../admin/ui';
 
 const emptyPractice = (): Omit<Practice, 'id'> => ({
   title: '',
@@ -39,8 +25,6 @@ const emptyPractice = (): Omit<Practice, 'id'> => ({
 });
 
 const AdminPage: FC = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [password, setPassword] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [practices, setPractices] = useState<Practice[]>([]);
@@ -51,19 +35,9 @@ const AdminPage: FC = () => {
   const [newTip, setNewTip] = useState<string>('');
   const [editingTip, setEditingTip] = useState<string>('');
 
-  const db = getFirestore(app);
-
   useEffect(() => {
-    if (localStorage.getItem('adminAuthenticated') === 'true') {
-      setIsAuthenticated(true);
-    }
+    fetchPractices();
   }, []);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      fetchPractices();
-    }
-  }, [isAuthenticated]);
 
   const fetchPractices = async () => {
     setIsLoading(true);
@@ -76,43 +50,6 @@ const AdminPage: FC = () => {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const checkPassword = async (inputPassword: string) => {
-    setIsLoading(true);
-    setError('');
-
-    try {
-      const adminDoc = doc(db, 'admin', 'settings');
-      const adminSnapshot = await getDoc(adminDoc);
-
-      if (adminSnapshot.exists()) {
-        const adminData = adminSnapshot.data();
-        if (adminData.password === inputPassword) {
-          setIsAuthenticated(true);
-          localStorage.setItem('adminAuthenticated', 'true');
-        } else {
-          setError('Incorrect password');
-        }
-      } else {
-        setError('Admin settings not found');
-      }
-    } catch (err) {
-      console.error('Error checking password:', err);
-      setError('An error occurred while checking the password');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    checkPassword(password);
-  };
-
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    localStorage.removeItem('adminAuthenticated');
   };
 
   const handleAddPractice = async (e: React.FormEvent) => {
@@ -265,64 +202,11 @@ const AdminPage: FC = () => {
     </div>
   );
 
-  if (!isAuthenticated) {
-    return (
-      <main className={`flex-grow bg-stone-50 ${styles.adminShell}`}>
-        <div className="mx-auto max-w-md px-4 py-12 md:py-16">
-          <p className="text-center mb-6">
-            <Link to="/" className="text-sm text-amber-900 hover:underline">
-              ← Back to practices
-            </Link>
-          </p>
-          <div className="rounded-lg bg-amber-900 text-stone-50 p-8 shadow-lg space-y-6">
-            <div className="text-center space-y-2">
-              <h1 className="text-2xl md:text-3xl font-bold">Admin</h1>
-              <p className="text-stone-50/80 text-sm">Sign in to manage practices in Firebase</p>
-            </div>
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label htmlFor="password" className="block text-sm font-semibold mb-1.5">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  id="password"
-                  placeholder="Enter admin password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-lg border border-stone-50/25 bg-stone-50/10 px-3 py-2 text-stone-50 placeholder:text-stone-50/40 focus:outline-none focus:ring-2 focus:ring-stone-50/30"
-                  required
-                />
-              </div>
-              <button type="submit" className={`${BTN_PRIMARY} w-full`} disabled={isLoading}>
-                {isLoading ? 'Checking...' : 'Sign in'}
-              </button>
-            </form>
-            {error && <p className="text-red-300 text-sm font-medium text-center">{error}</p>}
-          </div>
-        </div>
-      </main>
-    );
-  }
-
   return (
-    <main className="flex-grow bg-stone-50">
-      <header className="bg-amber-900 text-stone-50 shadow-md">
-        <div className="max-w-[1000px] mx-auto px-4 py-4 flex items-center justify-between gap-4">
-          <Link to="/" className="text-sm hover:text-amber-100 transition-colors shrink-0">
-            ← Practices
-          </Link>
-          <h1 className="text-lg md:text-xl font-bold text-center">Admin Dashboard</h1>
-          <button type="button" onClick={handleLogout} className={BTN_GHOST_ON_DARK}>
-            Logout
-          </button>
-        </div>
-      </header>
-
-      <div className="mx-auto w-full max-w-[1000px] px-4 py-8 space-y-8">
+    <main className={ADMIN_PAGE}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-amber-900">Practice Management</h2>
+            <h1 className="text-2xl font-bold text-amber-900">Practices</h1>
             <p className="text-amber-800/80 text-sm mt-1">
               Add and edit practices shown on the home page
             </p>
@@ -343,11 +227,7 @@ const AdminPage: FC = () => {
           </p>
         </div>
 
-        {error && (
-          <p className="rounded-lg bg-red-50 border border-red-200 text-red-800 px-4 py-3 text-sm font-medium">
-            {error}
-          </p>
-        )}
+        {error && <p className={ERROR_BANNER}>{error}</p>}
 
         {isAddingPractice && (
           <div className="rounded-lg shadow overflow-hidden bg-gradient-to-br from-zinc-900 to-zinc-800 p-6 md:p-8">
@@ -603,7 +483,6 @@ const AdminPage: FC = () => {
             ))}
           </ul>
         )}
-      </div>
     </main>
   );
 };
