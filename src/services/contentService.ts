@@ -14,10 +14,22 @@ import { app } from '../firebase';
 
 export type ContentPlatform = 'ig' | 'yt';
 
+export const CONTENT_TAGS = [
+  { id: 'carousel', label: 'Carousels' },
+  { id: 'instruction', label: 'Instruction' },
+  { id: 'playing', label: 'Playing' },
+  { id: 'youtube', label: 'YouTube' },
+] as const;
+
+export type ContentTag = (typeof CONTENT_TAGS)[number]['id'];
+
+const TAG_IDS: ContentTag[] = CONTENT_TAGS.map((tag) => tag.id);
+
 export type ContentIdea = {
   id: string;
   title: string;
   platform: ContentPlatform | null;
+  tags: ContentTag[];
   layout: string[];
   mainPoints: string[];
   notes: string;
@@ -28,7 +40,7 @@ export type ContentIdea = {
 
 export type ContentIdeaInput = Pick<
   ContentIdea,
-  'title' | 'platform' | 'layout' | 'mainPoints' | 'notes' | 'reusable'
+  'title' | 'platform' | 'tags' | 'layout' | 'mainPoints' | 'notes' | 'reusable'
 >;
 
 const db = getFirestore(app);
@@ -59,10 +71,16 @@ const toMillis = (value: unknown): number => {
 const mapPlatform = (value: unknown): ContentPlatform | null =>
   value === 'ig' || value === 'yt' ? value : null;
 
+const mapTags = (value: unknown): ContentTag[] => {
+  if (!Array.isArray(value)) return [];
+  return TAG_IDS.filter((id) => value.includes(id));
+};
+
 const mapIdea = (id: string, data: Record<string, unknown>): ContentIdea => ({
   id,
   title: asString(data.title),
   platform: mapPlatform(data.platform),
+  tags: mapTags(data.tags),
   layout: asBullets(data.layout),
   mainPoints: asBullets(data.mainPoints),
   notes: asString(data.notes),
@@ -105,6 +123,7 @@ export const addContentIdea = async (input: ContentIdeaInput): Promise<string> =
   const docRef = await addDoc(contentCollection, {
     title: input.title.trim(),
     platform: input.platform,
+    tags: mapTags(input.tags),
     layout: cleanBullets(input.layout),
     mainPoints: cleanBullets(input.mainPoints),
     notes: input.notes,
@@ -119,6 +138,7 @@ export const updateContentIdea = async (id: string, input: ContentIdeaInput): Pr
   await updateDoc(doc(db, 'contentIdeas', id), {
     title: input.title.trim(),
     platform: input.platform,
+    tags: mapTags(input.tags),
     layout: cleanBullets(input.layout),
     mainPoints: cleanBullets(input.mainPoints),
     notes: input.notes,

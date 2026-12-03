@@ -1,10 +1,13 @@
 import { FC, FormEvent, useEffect, useId, useState } from 'react';
+import ContentGoalsSection from '../../components/admin/ContentGoalsSection';
 import { formatContentStatus } from '../../admin/contentIdeas';
 import { ADMIN_PAGE, BTN_PRIMARY, BTN_SECONDARY, ERROR_BANNER, INPUT_LIGHT, LABEL_LIGHT, TEXTAREA_LIGHT } from '../../admin/ui';
 import {
+  CONTENT_TAGS,
   ContentIdea,
   ContentIdeaInput,
   ContentPlatform,
+  ContentTag,
   addContentIdea,
   compareContentIdeas,
   deleteContentIdea,
@@ -19,6 +22,7 @@ type Bullet = { id: string; text: string };
 type IdeaForm = {
   title: string;
   platform: ContentPlatform | null;
+  tags: ContentTag[];
   layout: Bullet[];
   mainPoints: Bullet[];
   notes: string;
@@ -33,6 +37,7 @@ const bulletsFrom = (points: string[]): Bullet[] =>
 const emptyForm = (): IdeaForm => ({
   title: '',
   platform: null,
+  tags: [],
   layout: [newBullet()],
   mainPoints: [newBullet()],
   notes: '',
@@ -42,6 +47,7 @@ const emptyForm = (): IdeaForm => ({
 const formFromIdea = (idea: ContentIdea): IdeaForm => ({
   title: idea.title,
   platform: idea.platform,
+  tags: idea.tags,
   layout: bulletsFrom(idea.layout),
   mainPoints: bulletsFrom(idea.mainPoints),
   notes: idea.notes,
@@ -53,12 +59,16 @@ const toInput = (form: IdeaForm): ContentIdeaInput | null => {
   return {
     title: form.title,
     platform: form.platform,
+    tags: form.tags,
     layout: form.layout.map((point) => point.text),
     mainPoints: form.mainPoints.map((point) => point.text),
     notes: form.notes,
     reusable: form.reusable,
   };
 };
+
+const toggleTag = (tags: ContentTag[], tag: ContentTag): ContentTag[] =>
+  CONTENT_TAGS.map((option) => option.id).filter((id) => (id === tag ? !tags.includes(id) : tags.includes(id)));
 
 const moveBullet = (points: Bullet[], index: number, direction: -1 | 1): Bullet[] => {
   const target = index + direction;
@@ -79,6 +89,7 @@ const ContentPage: FC = () => {
   const [addError, setAddError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [tagFilter, setTagFilter] = useState<ContentTag | null>(null);
 
   const load = async () => {
     setIsLoading(true);
@@ -208,8 +219,10 @@ const ContentPage: FC = () => {
     }
   };
 
-  const openIdeas = ideas.filter((idea) => !idea.completedAt);
-  const doneIdeas = ideas.filter((idea) => idea.completedAt);
+  const visibleIdeas = tagFilter ? ideas.filter((idea) => idea.tags.includes(tagFilter)) : ideas;
+  const openIdeas = visibleIdeas.filter((idea) => !idea.completedAt);
+  const doneIdeas = visibleIdeas.filter((idea) => idea.completedAt);
+  const activeTag = CONTENT_TAGS.find((tag) => tag.id === tagFilter);
 
   return (
     <main className={ADMIN_PAGE}>
@@ -226,12 +239,18 @@ const ContentPage: FC = () => {
         </button>
       </div>
 
+      <ContentGoalsSection />
+
       {error && <p className={ERROR_BANNER}>{error}</p>}
+
+      {!isLoading && ideas.length > 0 && <TagFilter value={tagFilter} onChange={setTagFilter} />}
 
       {isLoading ? (
         <p className="text-center text-amber-900 py-8">Loading ideas...</p>
-      ) : openIdeas.length === 0 && doneIdeas.length === 0 ? (
+      ) : ideas.length === 0 ? (
         <p className="text-center text-amber-900 py-8">No content ideas yet.</p>
+      ) : openIdeas.length === 0 && doneIdeas.length === 0 ? (
+        <p className="text-center text-amber-900 py-8">No ideas tagged {activeTag?.label}.</p>
       ) : (
         <div className="space-y-8">
           {openIdeas.length > 0 && (
@@ -345,6 +364,7 @@ const ContentIdeaDialog: FC<{
             value={draft.platform}
             onChange={(platform) => onChange({ ...draft, platform })}
           />
+          <TagPicker tags={draft.tags} onChange={(tags) => onChange({ ...draft, tags })} />
           <IdeaFields idPrefix="content" value={draft} onChange={(next) => onChange({ ...draft, ...next })} />
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-5 py-4 border-t border-amber-900/15">
@@ -456,6 +476,55 @@ const PLATFORMS: { id: ContentPlatform; label: string; name: string }[] = [
   { id: 'yt', label: 'YT', name: 'YouTube' },
 ];
 
+const TagFilter: FC<{ value: ContentTag | null; onChange: (tag: ContentTag | null) => void }> = ({
+  value,
+  onChange,
+}) => (
+  <div className="flex flex-wrap gap-2" role="group" aria-label="Filter ideas">
+    <button
+      type="button"
+      aria-pressed={value === null}
+      className={value === null ? BTN_PRIMARY : BTN_SECONDARY}
+      onClick={() => onChange(null)}
+    >
+      All
+    </button>
+    {CONTENT_TAGS.map((tag) => (
+      <button
+        key={tag.id}
+        type="button"
+        aria-pressed={value === tag.id}
+        className={value === tag.id ? BTN_PRIMARY : BTN_SECONDARY}
+        onClick={() => onChange(value === tag.id ? null : tag.id)}
+      >
+        {tag.label}
+      </button>
+    ))}
+  </div>
+);
+
+const TagPicker: FC<{ tags: ContentTag[]; onChange: (tags: ContentTag[]) => void }> = ({ tags, onChange }) => (
+  <div>
+    <p className={LABEL_LIGHT}>Tags</p>
+    <div className="flex flex-wrap gap-2">
+      {CONTENT_TAGS.map((tag) => {
+        const selected = tags.includes(tag.id);
+        return (
+          <button
+            key={tag.id}
+            type="button"
+            aria-pressed={selected}
+            className={selected ? BTN_PRIMARY : BTN_SECONDARY}
+            onClick={() => onChange(toggleTag(tags, tag.id))}
+          >
+            {tag.label}
+          </button>
+        );
+      })}
+    </div>
+  </div>
+);
+
 const PlatformPicker: FC<{ value: ContentPlatform | null; onChange: (platform: ContentPlatform) => void }> = ({
   value,
   onChange,
@@ -559,7 +628,7 @@ const IdeaCard: FC<{
           if (!isEditing) setIsOpen((current) => !current);
         }}
       >
-        <span className="flex items-center gap-2 text-lg font-bold text-amber-900">
+        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-lg font-bold text-amber-900">
           {idea.platform && (
             <span title={idea.platform === 'ig' ? 'Instagram' : 'YouTube'}>
               <PlatformLogo platform={idea.platform} />
@@ -567,6 +636,18 @@ const IdeaCard: FC<{
             </span>
           )}
           <span className={done ? 'line-through decoration-amber-900/40' : ''}>{idea.title}</span>
+          {idea.tags.map((tagId) => {
+            const tag = CONTENT_TAGS.find((option) => option.id === tagId);
+            if (!tag) return null;
+            return (
+              <span
+                key={tag.id}
+                className="rounded-full border border-amber-900/20 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800"
+              >
+                {tag.label}
+              </span>
+            );
+          })}
         </span>
         <ChevronIcon open={open} />
       </button>
@@ -620,6 +701,7 @@ const IdeaCard: FC<{
             value={editDraft.platform}
             onChange={(platform) => onEditDraft({ ...editDraft, platform })}
           />
+          <TagPicker tags={editDraft.tags} onChange={(tags) => onEditDraft({ ...editDraft, tags })} />
           <IdeaFields
             idPrefix={`edit-${idea.id}`}
             value={editDraft}
