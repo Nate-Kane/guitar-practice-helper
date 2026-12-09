@@ -193,7 +193,7 @@ const MandolinPage: FC = () => {
             <FretboardMapper
               instrument={MANDOLIN_INSTRUMENT}
               maxFret={12}
-              heading="Choose a key, then explore the mandolin fretboard"
+              heading="Choose a key"
             />
           )}
 

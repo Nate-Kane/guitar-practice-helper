@@ -28,6 +28,19 @@ const FretboardFreedom: FC = () => {
 
     return (
         <div className="space-y-6">
+            <FretboardDisplay
+                maxFret={14}
+                highlightedNote={currentKey?.root}
+                keyQuality={currentKey?.quality}
+                scaleView={scaleView}
+                onScaleViewChange={selectScaleView}
+                rootLetter={letter}
+                accidental={showAllNotes ? noteSpelling : accidental}
+                showAllNotes={showAllNotes}
+                showIntervalSelector={true}
+                sectionHeading={FRETBOARD_REFERENCE_HEADING}
+            />
+
             <KeyDisplay
                 currentKey={currentKey}
                 letter={letter}
@@ -51,19 +64,6 @@ const FretboardFreedom: FC = () => {
             <StringLimitDisplay
                 currentStringLimit={currentStringLimit}
                 onRegenerateStringLimit={generateNewStringLimit}
-            />
-            
-            <FretboardDisplay
-                maxFret={14}
-                highlightedNote={currentKey?.root}
-                keyQuality={currentKey?.quality}
-                scaleView={scaleView}
-                onScaleViewChange={selectScaleView}
-                rootLetter={letter}
-                accidental={showAllNotes ? noteSpelling : accidental}
-                showAllNotes={showAllNotes}
-                showIntervalSelector={true}
-                sectionHeading={FRETBOARD_REFERENCE_HEADING}
             />
 
             {/* add tempo & time signature */}

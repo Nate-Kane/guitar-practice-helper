@@ -11,6 +11,7 @@ import {
   TRIAD_STRING_SETS,
   TriadStringSetId,
 } from './fretboardConstants';
+import FolderCard from './FolderCard';
 import { useMapFretboard } from './hooks/useMapFretboard';
 import { findTriadVoicings } from './triadVoicings';
 import { TriadQuality } from './triadShapeTemplates';
@@ -157,14 +158,23 @@ const TriadsDisplay: FC<TriadsDisplayProps> = ({
 
   return (
     <div className="space-y-8 w-full">
-      <div className="space-y-4">
-        <h2 className="text-xl font-bold text-amber-900">Choose a triad</h2>
+      {selectedTriad && (
+        <FretboardDisplay
+          maxFret={maxFret}
+          highlightedNotes={highlightedNotes}
+          triadGroupings={triadGroupings}
+          disableKeyHighlights
+          showOpenStringLabels={false}
+          showAllNotes={showAllNotes}
+          accidental={showAllNotes ? noteSpelling : accidental}
+          rootLetter={letter}
+          staticIntervalLegend={staticIntervalLegend}
+          mutedFretLabels
+          fretLabelTextColor={DARK_ROSEWOOD_LABEL_TEXT}
+        />
+      )}
 
-        <div
-          className={`space-y-6 rounded-lg border border-amber-800/40 bg-white p-5 shadow-sm md:p-6 ${
-            showAllNotes ? 'opacity-40' : ''
-          }`}
-        >
+      <FolderCard title="Choose a triad" className={showAllNotes ? 'opacity-40' : ''}>
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-amber-900">Triad</h3>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Triad">
@@ -214,24 +224,7 @@ const TriadsDisplay: FC<TriadsDisplayProps> = ({
               {keyName} · {triadList}
             </p>
           </div>
-        </div>
-      </div>
-
-      {selectedTriad && (
-        <FretboardDisplay
-          maxFret={maxFret}
-          highlightedNotes={highlightedNotes}
-          triadGroupings={triadGroupings}
-          disableKeyHighlights
-          showOpenStringLabels={false}
-          showAllNotes={showAllNotes}
-          accidental={showAllNotes ? noteSpelling : accidental}
-          rootLetter={letter}
-          staticIntervalLegend={staticIntervalLegend}
-          mutedFretLabels
-          fretLabelTextColor={DARK_ROSEWOOD_LABEL_TEXT}
-        />
-      )}
+      </FolderCard>
     </div>
   );
 };

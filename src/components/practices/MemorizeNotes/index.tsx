@@ -1,5 +1,6 @@
 import { FC, useMemo, useState } from 'react';
 import {
+  ACCIDENTAL_OPTIONS,
   Accidental,
   accidentalAvailable,
   displayRoot,
@@ -15,6 +16,7 @@ import {
   PERFECT_FIFTH_INTERVAL_COLOR,
   ROOT_INTERVAL_COLOR,
 } from '../sharedPracticeComponents/fretboardConstants';
+import FolderCard from '../sharedPracticeComponents/FolderCard';
 import { useMapFretboard } from '../sharedPracticeComponents/hooks/useMapFretboard';
 
 interface MemorizeNotesProps {
@@ -29,12 +31,6 @@ const VIEW_OPTIONS: { id: ViewMode; label: string }[] = [
   { id: 'all', label: 'All notes' },
   { id: 'string', label: 'One string' },
   { id: 'note', label: 'One note' },
-];
-
-const ACCIDENTALS: { id: Accidental; label: string }[] = [
-  { id: 'natural', label: 'Natural' },
-  { id: 'sharp', label: 'Sharp' },
-  { id: 'flat', label: 'Flat' },
 ];
 
 const choiceButtonClass = (isSelected: boolean) =>
@@ -100,10 +96,19 @@ const MemorizeNotes: FC<MemorizeNotesProps> = ({
 
   return (
     <div className="w-full space-y-8">
-      <div className="space-y-4">
-        <h2 className="text-xl font-bold text-amber-900">{heading}</h2>
+      <FretboardDisplay
+        instrument={instrument}
+        maxFret={maxFret}
+        highlightedNotes={highlightedNotes}
+        disableKeyHighlights
+        showAllNotes={view === 'all'}
+        accidental={view === 'note' ? noteAccidental : spelling}
+        showOpenStringLabels
+        mutedFretLabels
+        fretLabelTextColor={DARK_ROSEWOOD_LABEL_TEXT}
+      />
 
-        <div className="space-y-6 rounded-lg border border-amber-800/40 bg-white p-5 shadow-sm md:p-6">
+      <FolderCard title={heading}>
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-amber-900">View</h3>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="View">
@@ -179,7 +184,7 @@ const MemorizeNotes: FC<MemorizeNotesProps> = ({
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-amber-900">Accidentals</h3>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Accidentals">
-              {(view === 'note' ? ACCIDENTALS : ACCIDENTALS.filter((option) => option.id !== 'natural')).map(
+              {(view === 'note' ? ACCIDENTAL_OPTIONS : ACCIDENTAL_OPTIONS.filter((option) => option.id !== 'natural')).map(
                 (option) => {
                   const available = view !== 'note' || accidentalAvailable(letter, option.id);
                   const isSelected =
@@ -213,20 +218,7 @@ const MemorizeNotes: FC<MemorizeNotesProps> = ({
           <div className="border-t border-amber-800/20 pt-4">
             <p className="font-semibold text-amber-900">{summary}</p>
           </div>
-        </div>
-      </div>
-
-      <FretboardDisplay
-        instrument={instrument}
-        maxFret={maxFret}
-        highlightedNotes={highlightedNotes}
-        disableKeyHighlights
-        showAllNotes={view === 'all'}
-        accidental={view === 'note' ? noteAccidental : spelling}
-        showOpenStringLabels
-        mutedFretLabels
-        fretLabelTextColor={DARK_ROSEWOOD_LABEL_TEXT}
-      />
+      </FolderCard>
     </div>
   );
 };

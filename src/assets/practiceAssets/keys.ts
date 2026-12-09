@@ -137,6 +137,13 @@ export function getRandomKey(): Key {
 
 export type Accidental = 'natural' | 'sharp' | 'flat';
 
+/** Left to right follows pitch: flat is lower, sharp is higher. */
+export const ACCIDENTAL_OPTIONS: { id: Accidental; label: string }[] = [
+  { id: 'flat', label: 'Flat' },
+  { id: 'natural', label: 'Natural' },
+  { id: 'sharp', label: 'Sharp' },
+];
+
 export type ScaleViewId = 'major' | 'majorPentatonic' | 'minor' | 'minorPentatonic';
 
 export const NATURAL_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
@@ -218,10 +225,10 @@ export const SCALE_DEGREES: Record<ScaleViewId, ScaleDegree[]> = {
 };
 
 export const SCALE_VIEW_OPTIONS: { id: ScaleViewId; label: string }[] = [
-  { id: 'major', label: 'Major' },
   { id: 'majorPentatonic', label: 'Major pentatonic' },
-  { id: 'minor', label: 'Minor' },
+  { id: 'major', label: 'Major' },
   { id: 'minorPentatonic', label: 'Minor pentatonic' },
+  { id: 'minor', label: 'Minor' },
 ];
 
 export const accidentalAvailable = (letter: string, accidental: Accidental): boolean => {

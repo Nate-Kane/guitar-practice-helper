@@ -1,5 +1,6 @@
 import { FC } from 'react';
 import {
+  ACCIDENTAL_OPTIONS,
   Accidental,
   accidentalAvailable,
   displayRoot,
@@ -9,6 +10,7 @@ import {
   scaleViewLabel,
   spellScale,
 } from '../../../assets/practiceAssets/keys';
+import FolderCard from './FolderCard';
 
 const DEFAULT_HEADING = 'Choose or randomize a key';
 
@@ -36,12 +38,6 @@ interface KeyDisplayProps {
   /** Major / minor row for practices that have no fretboard scale buttons. */
   showQuality?: boolean;
 }
-
-const ACCIDENTALS: { id: Accidental; label: string }[] = [
-  { id: 'natural', label: 'Natural' },
-  { id: 'sharp', label: 'Sharp' },
-  { id: 'flat', label: 'Flat' },
-];
 
 const KeyDisplay: FC<KeyDisplayProps> = ({
   currentKey,
@@ -75,10 +71,7 @@ const KeyDisplay: FC<KeyDisplayProps> = ({
         .join(', ')}`;
 
   return (
-    <div className="space-y-4 w-full">
-      <h2 className="text-xl font-bold text-amber-900">{heading}</h2>
-
-      <div className="space-y-6 rounded-lg border border-amber-800/40 bg-white p-5 shadow-sm md:p-6">
+    <FolderCard title={heading}>
         <div className="space-y-2">
           <h3 className="text-sm font-semibold text-amber-900">Notes</h3>
           <button
@@ -116,7 +109,7 @@ const KeyDisplay: FC<KeyDisplayProps> = ({
         <div className="space-y-2">
           <h3 className="text-sm font-semibold text-amber-900">Accidentals</h3>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Accidentals">
-            {(showAllNotes ? ACCIDENTALS.filter((option) => option.id !== 'natural') : ACCIDENTALS).map(
+            {(showAllNotes ? ACCIDENTAL_OPTIONS.filter((option) => option.id !== 'natural') : ACCIDENTAL_OPTIONS).map(
               (option) => {
                 const available = showAllNotes || accidentalAvailable(letter, option.id);
                 const isSelected = showAllNotes
@@ -187,8 +180,7 @@ const KeyDisplay: FC<KeyDisplayProps> = ({
             Randomize
           </button>
         </div>
-      </div>
-    </div>
+    </FolderCard>
   );
 };
 

@@ -6,7 +6,6 @@
   --string-height: clamp(30px, 3.2vw, 38px);
   --note-marker-size: clamp(22px, 2.4vw, 28px);
   --note-marker-font: clamp(0.65rem, 1.1vw, 0.8rem);
-  margin: 0;
   width: 100%;
   overflow-x: auto;
 }

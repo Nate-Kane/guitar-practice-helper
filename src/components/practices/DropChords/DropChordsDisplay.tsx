@@ -128,6 +128,16 @@ const DropChordsDisplay: FC<DropChordsDisplayProps> = ({ maxFret = 15 }) => {
 
   return (
     <div className="w-full space-y-8">
+      <FretboardDisplay
+          maxFret={maxFret}
+          highlightedNotes={highlightedNotes}
+          disableKeyHighlights
+          showOpenStringLabels
+          staticIntervalLegend={staticIntervalLegend}
+          mutedFretLabels
+          fretLabelTextColor={DARK_ROSEWOOD_LABEL_TEXT}
+        />
+
       <div>
         <div className="flex gap-1" role="tablist" aria-label="Drop">
           {DROP_FAMILIES.map((family) => {
@@ -253,16 +263,6 @@ const DropChordsDisplay: FC<DropChordsDisplayProps> = ({ maxFret = 15 }) => {
           </div>
         </div>
       </div>
-
-      <FretboardDisplay
-          maxFret={maxFret}
-          highlightedNotes={highlightedNotes}
-          disableKeyHighlights
-          showOpenStringLabels
-          staticIntervalLegend={staticIntervalLegend}
-          mutedFretLabels
-          fretLabelTextColor={DARK_ROSEWOOD_LABEL_TEXT}
-        />
     </div>
   );
 };

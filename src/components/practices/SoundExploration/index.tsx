@@ -43,6 +43,18 @@ const SoloImprovisation: FC = () => {
     
     return (
         <div className="space-y-6">
+            <FretboardDisplay
+                highlightedNote={currentKey?.root}
+                keyQuality={currentKey?.quality}
+                scaleView={scaleView}
+                onScaleViewChange={selectScaleView}
+                rootLetter={letter}
+                accidental={showAllNotes ? noteSpelling : accidental}
+                showAllNotes={showAllNotes}
+                showIntervalSelector={true}
+                sectionHeading={FRETBOARD_REFERENCE_HEADING}
+            />
+
             <KeyDisplay 
                 currentKey={currentKey}
                 letter={letter}
@@ -74,18 +86,6 @@ const SoloImprovisation: FC = () => {
             <FretLimitDisplay
                 currentFretLimit={currentFretLimit}
                 onRegenerateFretLimit={generateNewFretLimit}
-            />
-
-            <FretboardDisplay
-                highlightedNote={currentKey?.root}
-                keyQuality={currentKey?.quality}
-                scaleView={scaleView}
-                onScaleViewChange={selectScaleView}
-                rootLetter={letter}
-                accidental={showAllNotes ? noteSpelling : accidental}
-                showAllNotes={showAllNotes}
-                showIntervalSelector={true}
-                sectionHeading={FRETBOARD_REFERENCE_HEADING}
             />
 
             {/* add tempo & time signature */}

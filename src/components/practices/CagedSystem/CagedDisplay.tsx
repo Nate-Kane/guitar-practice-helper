@@ -9,6 +9,7 @@ import {
   PERFECT_FIFTH_INTERVAL_COLOR,
   ROOT_INTERVAL_COLOR,
 } from '../sharedPracticeComponents/fretboardConstants';
+import FolderCard from '../sharedPracticeComponents/FolderCard';
 import { useMapFretboard } from '../sharedPracticeComponents/hooks/useMapFretboard';
 import {
   getAllCagedShapePositions,
@@ -142,10 +143,17 @@ const CagedDisplay: FC<CagedDisplayProps> = ({ maxFret = 15 }) => {
 
   return (
     <div className="w-full space-y-8">
-      <div className="space-y-4">
-        <h2 className="text-xl font-bold text-amber-900">CAGED shapes</h2>
+      <FretboardDisplay
+        maxFret={maxFret}
+        highlightedNotes={highlightedNotes}
+        disableKeyHighlights
+        showOpenStringLabels={false}
+        staticIntervalLegend={STATIC_INTERVAL_LEGEND}
+        mutedFretLabels
+        fretLabelTextColor={DARK_ROSEWOOD_LABEL_TEXT}
+      />
 
-        <div className="space-y-6 rounded-lg border border-amber-800/40 bg-white p-5 shadow-sm md:p-6">
+      <FolderCard title="CAGED shapes">
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-amber-900">Chord</h3>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Chord">
@@ -195,18 +203,7 @@ const CagedDisplay: FC<CagedDisplayProps> = ({ maxFret = 15 }) => {
           <div className="border-t border-amber-800/20 pt-4">
             <p className="font-semibold text-amber-900">{summary}</p>
           </div>
-        </div>
-      </div>
-
-      <FretboardDisplay
-        maxFret={maxFret}
-        highlightedNotes={highlightedNotes}
-        disableKeyHighlights
-        showOpenStringLabels={false}
-        staticIntervalLegend={STATIC_INTERVAL_LEGEND}
-        mutedFretLabels
-        fretLabelTextColor={DARK_ROSEWOOD_LABEL_TEXT}
-      />
+      </FolderCard>
     </div>
   );
 };

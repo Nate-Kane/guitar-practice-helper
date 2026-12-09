@@ -10,6 +10,7 @@ import {
   PERFECT_FIFTH_INTERVAL_COLOR,
   ROOT_INTERVAL_COLOR,
 } from '../sharedPracticeComponents/fretboardConstants';
+import FolderCard from '../sharedPracticeComponents/FolderCard';
 import { useMapFretboard } from '../sharedPracticeComponents/hooks/useMapFretboard';
 import {
   getAllMandolinCagedPositions,
@@ -119,15 +120,21 @@ const MandolinCagedDisplay: FC<MandolinCagedDisplayProps> = ({ maxFret = 12 }) =
 
   return (
     <div className="w-full space-y-8">
-      <div className="space-y-4">
-        <div>
-          <h2 className="text-xl font-bold text-amber-900">CAGED shapes</h2>
-          <p className="text-amber-800 text-sm md:text-base mt-2 max-w-3xl leading-relaxed">
+      <FretboardDisplay
+        instrument={MANDOLIN_INSTRUMENT}
+        maxFret={maxFret}
+        highlightedNotes={highlightedNotes}
+        disableKeyHighlights
+        showOpenStringLabels={false}
+        staticIntervalLegend={STATIC_INTERVAL_LEGEND}
+        mutedFretLabels
+        fretLabelTextColor={DARK_ROSEWOOD_LABEL_TEXT}
+      />
+
+      <FolderCard title="CAGED shapes">
+          <p className="text-amber-800 text-sm md:text-base max-w-3xl leading-relaxed">
             The CAGED system is five simple chord shapes. Your open C major, A major, G major, E major, and D major chords are those shapes. The <span className="font-semibold">shape</span> determines the quality, such as major or minor. The <span className="font-semibold">root</span> determines the letter of the chord, such as A, B, or C.
           </p>
-        </div>
-
-        <div className="space-y-6 rounded-lg border border-amber-800/40 bg-white p-5 shadow-sm md:p-6">
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-amber-900">Chord</h3>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Chord">
@@ -177,19 +184,7 @@ const MandolinCagedDisplay: FC<MandolinCagedDisplayProps> = ({ maxFret = 12 }) =
           <div className="border-t border-amber-800/20 pt-4">
             <p className="font-semibold text-amber-900">{summaryFor(selectedChord, selectedShape)}</p>
           </div>
-        </div>
-      </div>
-
-      <FretboardDisplay
-        instrument={MANDOLIN_INSTRUMENT}
-        maxFret={maxFret}
-        highlightedNotes={highlightedNotes}
-        disableKeyHighlights
-        showOpenStringLabels={false}
-        staticIntervalLegend={STATIC_INTERVAL_LEGEND}
-        mutedFretLabels
-        fretLabelTextColor={DARK_ROSEWOOD_LABEL_TEXT}
-      />
+      </FolderCard>
     </div>
   );
 };

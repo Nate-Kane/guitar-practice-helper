@@ -32,10 +32,11 @@ const ChordChart: FC<ChordChartProps> = ({ chord, size = 'default', stringCount 
     ? Math.max(MIN_FRETS_SHOWN, highestFret)
     : Math.max(MIN_FRETS_SHOWN, highestFret - baseFret + 1);
 
-  // SVG layout (viewBox units). Extra room on the left keeps "2fr" clear of a barre cap.
-  const width = 134;
+  // The fretboard is centered in the viewBox. Matching space on the left
+  // holds a "3fr" label beside the board without shifting the diagram.
   const left = 36;
-  const right = 112;
+  const right = left + 76;
+  const width = right + left;
   const top = 36;
   const stringGap = (right - left) / (stringCount - 1);
   const fretGap = 28;

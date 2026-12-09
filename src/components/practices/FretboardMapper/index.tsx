@@ -17,7 +17,7 @@ interface FretboardMapperyProps {
 const FretboardMappery: FC<FretboardMapperyProps> = ({
     instrument = GUITAR_INSTRUMENT,
     maxFret = 14,
-    heading = 'Choose a key, then explore the interactive fretboard',
+    heading = 'Choose a key',
 }) => {
     const {
         currentKey,
@@ -32,10 +32,26 @@ const FretboardMappery: FC<FretboardMapperyProps> = ({
         selectLetter,
         selectAccidental,
         selectScaleView,
-    } = useKeyGenerator();
+    } = useKeyGenerator('majorPentatonic');
 
     return (
         <div className="w-full space-y-8 -mt-2">
+            {currentKey && (
+                <FretboardDisplay
+                    instrument={instrument}
+                    maxFret={maxFret}
+                    highlightedNote={currentKey.root}
+                    keyQuality={currentKey.quality}
+                    scaleView={scaleView}
+                    onScaleViewChange={selectScaleView}
+                    rootLetter={letter}
+                    accidental={showAllNotes ? noteSpelling : accidental}
+                    showAllNotes={showAllNotes}
+                    showIntervalSelector={true}
+                    mutedFretLabels /* grey nut */
+                    fretLabelTextColor={DARK_ROSEWOOD_LABEL_TEXT} /* label text only */
+                />
+            )}
 
             <KeyDisplay
                 currentKey={currentKey}
@@ -52,25 +68,6 @@ const FretboardMappery: FC<FretboardMapperyProps> = ({
                 onRegenerateKey={generateNewKey}
                 heading={heading}
             />
-
-            {currentKey && (
-                <>
-                    <FretboardDisplay
-                        instrument={instrument}
-                        maxFret={maxFret}
-                        highlightedNote={currentKey.root}
-                        keyQuality={currentKey.quality}
-                        scaleView={scaleView}
-                        onScaleViewChange={selectScaleView}
-                        rootLetter={letter}
-                        accidental={showAllNotes ? noteSpelling : accidental}
-                        showAllNotes={showAllNotes}
-                        showIntervalSelector={true}
-                        mutedFretLabels /* grey nut */
-                        fretLabelTextColor={DARK_ROSEWOOD_LABEL_TEXT} /* label text only */
-                    />
-                </>
-            )}
         </div>
     )
 }

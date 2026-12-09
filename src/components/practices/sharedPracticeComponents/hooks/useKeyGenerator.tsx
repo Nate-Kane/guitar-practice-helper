@@ -12,13 +12,13 @@ import {
   toCanonicalNote,
 } from '../../../../assets/practiceAssets/keys.ts';
 
-export const useKeyGenerator = () => {
+export const useKeyGenerator = (initialScale: ScaleViewId = 'major') => {
   const [currentKey, setCurrentKey] = useState<Key | null>(
-    () => findKey('C', 'major') ?? null
+    () => findKey('C', qualityForScale(initialScale)) ?? null
   );
   const [letter, setLetter] = useState<string>('C');
   const [accidental, setAccidental] = useState<Accidental>('natural');
-  const [scaleView, setScaleView] = useState<ScaleViewId>('major');
+  const [scaleView, setScaleView] = useState<ScaleViewId>(initialScale);
   const [showAllNotes, setShowAllNotes] = useState(false);
   const [noteSpelling, setNoteSpelling] = useState<'sharp' | 'flat'>('sharp');
 

@@ -244,43 +244,37 @@ const PracticesPage: FC = () => {
                         </p>
                 </section>
 
-                {/* Soft upsell → Guided Lessons */}
-                <section className="rounded-lg border border-amber-800/40 bg-gradient-to-br from-zinc-900 to-zinc-800 p-5 sm:p-6 shadow">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-                        <div className="flex-1 min-w-0 space-y-1.5">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-amber-200/80">
-                                Go further
+                {/* Featured Fretboard Map Section */}
+                <section className="bg-amber-900 text-stone-50 rounded-lg p-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div className="space-y-4">
+                            <h2 className="text-2xl md:text-3xl font-bold">Fretboard Map</h2>
+                            <p className="text-stone-50">
+                                Map out all your chords, notes, and scales on the fretboard.
                             </p>
-                            <h2 className="text-lg md:text-xl font-bold text-stone-50">
-                                Ready to take your playing to the next level?
-                            </h2>
-                            <p className="text-stone-300 text-sm md:text-base leading-relaxed">
-                                Learn more about a guided lesson path that'll help you improve more quickly.
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => navigate('/guided-lessons')}
-                            className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium transition-colors shadow h-10 px-5 bg-amber-900 hover:bg-amber-800 text-stone-50 cursor-pointer w-full sm:w-auto"
-                        >
-                            View Guided Lessons
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                className="ml-2 h-4 w-4"
-                                aria-hidden="true"
+                            <button 
+                                onClick={() => navigate('/practice/fretboard-map')}
+                                className="inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium transition-colors shadow h-9 px-4 py-2 bg-stone-50 hover:bg-amber-100 text-amber-900 cursor-pointer"
                             >
-                                <path d="M5 12h14" />
-                                <path d="m12 5 7 7-7 7" />
-                            </svg>
-                        </button>
+                                Check it out
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-2 h-4 w-4">
+                                    <path d="M5 12h14"></path>
+                                    <path d="m12 5 7 7-7 7"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div className="bg-black/8 rounded-lg p-2">
+                            <div 
+                                className="cursor-pointer hover:scale-101 transition-transform"
+                                onClick={() => navigate('/practice/fretboard-map')}
+                            >
+                                <img 
+                                    src={fretboardImg} 
+                                    alt="Interactive Fretboard Visualization" 
+                                    className="w-full rounded shadow-xl"
+                                />
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -319,37 +313,43 @@ const PracticesPage: FC = () => {
                     {renderPractices()}
                 </section>
 
-                {/* Featured Fretboard Map Section */}
-                <section className="bg-amber-900 text-stone-50 rounded-lg p-8">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                        <div className="space-y-4">
-                            <h2 className="text-2xl md:text-3xl font-bold">Fretboard Map</h2>
-                            <p className="text-stone-50">
-                                Our interactive fretboard tool helps you visualize notes, scales, and patterns across the guitar neck. Perfect for beginners learning the fretboard or advanced players exploring new musical concepts.
+                {/* Soft upsell → Guided Lessons */}
+                <section className="rounded-lg border border-amber-800/40 bg-gradient-to-br from-zinc-900 to-zinc-800 p-5 sm:p-6 shadow">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                            <p className="text-xs font-semibold uppercase tracking-wider text-amber-200/80">
+                                Go further
                             </p>
-                            <button 
-                                onClick={() => navigate('/practice/fretboard-map')}
-                                className="inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium transition-colors shadow h-9 px-4 py-2 bg-stone-50 hover:bg-amber-100 text-amber-900 cursor-pointer"
-                            >
-                                Check it out
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-2 h-4 w-4">
-                                    <path d="M5 12h14"></path>
-                                    <path d="m12 5 7 7-7 7"></path>
-                                </svg>
-                            </button>
+                            <h2 className="text-lg md:text-xl font-bold text-stone-50">
+                                Ready to take your playing to the next level?
+                            </h2>
+                            <p className="text-stone-300 text-sm md:text-base leading-relaxed">
+                                Learn more about a guided lesson path that'll help you improve more quickly.
+                            </p>
                         </div>
-                        <div className="bg-black/8 rounded-lg p-2">
-                            <div 
-                                className="cursor-pointer hover:scale-101 transition-transform"
-                                onClick={() => navigate('/practice/fretboard-map')}
+                        <button
+                            type="button"
+                            onClick={() => navigate('/guided-lessons')}
+                            className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium transition-colors shadow h-10 px-5 bg-amber-900 hover:bg-amber-800 text-stone-50 cursor-pointer w-full sm:w-auto"
+                        >
+                            View Guided Lessons
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="ml-2 h-4 w-4"
+                                aria-hidden="true"
                             >
-                                <img 
-                                    src={fretboardImg} 
-                                    alt="Interactive Fretboard Visualization" 
-                                    className="w-full rounded shadow-xl"
-                                />
-                            </div>
-                        </div>
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                            </svg>
+                        </button>
                     </div>
                 </section>
             </div>

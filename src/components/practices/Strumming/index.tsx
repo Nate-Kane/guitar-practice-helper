@@ -1,11 +1,17 @@
 import { FC, useCallback, useMemo, useState } from 'react';
+import FolderCard from '../sharedPracticeComponents/FolderCard';
 
-type TimeSignature = '4/4' | '3/4';
+const TIME_SIGNATURES = ['4/4', '3/4', '6/8'] as const;
+type TimeSignature = (typeof TIME_SIGNATURES)[number];
 
 const BEATS_BY_TIME_SIGNATURE: Record<TimeSignature, string[]> = {
   '4/4': ['1', '+', '2', '+', '3', '+', '4', '+'],
   '3/4': ['1', '+', '2', '+', '3', '+'],
+  '6/8': ['1', '+', '2', '+', '3', '+', '4', '+', '5', '+', '6', '+'],
 };
+
+/** Numbered counts are the pulses. "+" is the subdivision after each one. */
+const isPulse = (label: string) => label !== '+';
 
 const generatePattern = (count: number, previous?: boolean[]): boolean[] => {
   let pattern: boolean[] = [];
@@ -124,11 +130,18 @@ const choiceButtonClass = (isSelected: boolean) =>
       : 'bg-zinc-800 text-stone-50 border border-amber-800/40 hover:bg-zinc-700'
   }`;
 
-/** Numbered counts (1, 2, 3…) are downbeats. The “and” of each beat is an upbeat. */
+/** Pulses (1, 2, 3…) are downbeats. "+" is the upbeat after each one. */
 type BeatFocus = 'downbeats' | 'upbeats';
 
 const patternForFocus = (beatLabels: string[], focus: BeatFocus): boolean[] =>
-  beatLabels.map((label) => (focus === 'downbeats' ? label !== '+' : label === '+'));
+  beatLabels.map((label) => (focus === 'downbeats' ? isPulse(label) : !isPulse(label)));
+
+const beatName = (labels: string[], index: number): string => {
+  const label = labels[index];
+  if (isPulse(label)) return label;
+  const pulse = [...labels.slice(0, index)].reverse().find(isPulse);
+  return `and of ${pulse}`;
+};
 
 const Strumming: FC = () => {
   const [timeSignature, setTimeSignature] = useState<TimeSignature>('4/4');
@@ -155,18 +168,25 @@ const Strumming: FC = () => {
     setActiveBeats((previous) => generatePattern(beats.length, previous));
   }, [beats.length]);
 
+  const toggleBeat = (index: number) => {
+    setBeatFocus(null);
+    setActiveBeats((current) => {
+      const next = beats.map((_, beatIndex) => Boolean(current[beatIndex]));
+      next[index] = !next[index];
+      return next;
+    });
+  };
+
   const activeBeatLabels = beats.filter((_, index) => activeBeats[index]).join(', ');
+  const compact = beats.length > 8;
 
   return (
-    <div className="w-full space-y-4">
-      <h2 className="text-xl font-bold text-amber-900">Practice a strumming pattern</h2>
-
-      <div className="space-y-6 rounded-lg border border-amber-800/40 bg-white p-5 shadow-sm md:p-6">
+    <FolderCard title="Practice a strumming pattern">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-amber-900">Time</h3>
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Time signature">
-              {(['4/4', '3/4'] as const).map((option) => {
+              {TIME_SIGNATURES.map((option) => {
                 const isSelected = timeSignature === option;
                 return (
                   <button
@@ -211,24 +231,37 @@ const Strumming: FC = () => {
         </div>
 
         <div className="border-t border-amber-800/20 pt-4">
-          <p className="text-sm font-semibold text-amber-900">Strum on the circled counts</p>
+          <p className="text-sm font-semibold text-amber-900">Click a count to strum on it</p>
           <div
-            className="mt-4 flex flex-nowrap items-center justify-center gap-x-1.5 sm:gap-x-3 md:gap-x-4"
+            className={`mt-4 flex flex-nowrap items-center justify-center ${
+              compact ? 'gap-x-0.5 sm:gap-x-1.5 md:gap-x-2 lg:gap-x-3' : 'gap-x-1.5 sm:gap-x-3 md:gap-x-4'
+            }`}
             aria-label={`Strum on: ${activeBeatLabels || 'none'}`}
           >
             {beats.map((label, index) => {
               const isActive = Boolean(activeBeats[index]);
               const isPlus = label === '+';
+              const name = beatName(beats, index);
               return (
-                <div
+                <button
                   key={`${timeSignature}-${index}`}
-                  className="relative flex h-9 w-9 sm:h-14 sm:w-14 md:h-[4.25rem] md:w-[4.25rem] shrink-0 items-center justify-center font-bold tabular-nums text-amber-900"
+                  type="button"
+                  aria-pressed={isActive}
+                  aria-label={isActive ? `Strum on ${name}` : `Skip ${name}`}
+                  onClick={() => toggleBeat(index)}
+                  className={`relative flex shrink-0 cursor-pointer items-center justify-center rounded-md font-bold tabular-nums text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-900/40 ${
+                    compact
+                      ? 'h-6 w-6 sm:h-10 sm:w-10 md:h-12 md:w-12 lg:h-14 lg:w-14'
+                      : 'h-9 w-9 sm:h-14 sm:w-14 md:h-[4.25rem] md:w-[4.25rem]'
+                  }`}
                 >
                   {isActive && <HandDrawnCircle seed={index} />}
                   {isPlus ? (
                     <svg
                       viewBox="0 0 24 24"
-                      className="relative z-10 h-5 w-5 sm:h-7 sm:w-7 md:h-8 md:w-8"
+                      className={`relative z-10 ${
+                        compact ? 'h-3.5 w-3.5 sm:h-5 sm:w-5 md:h-6 md:w-6' : 'h-5 w-5 sm:h-7 sm:w-7 md:h-8 md:w-8'
+                      }`}
                       aria-hidden="true"
                     >
                       <path
@@ -240,17 +273,20 @@ const Strumming: FC = () => {
                       />
                     </svg>
                   ) : (
-                    <span className="relative z-10 text-base sm:text-2xl md:text-3xl">
+                    <span
+                      className={`relative z-10 ${
+                        compact ? 'text-xs sm:text-lg md:text-2xl' : 'text-base sm:text-2xl md:text-3xl'
+                      }`}
+                    >
                       {label}
                     </span>
                   )}
-                </div>
+                </button>
               );
             })}
           </div>
         </div>
-      </div>
-    </div>
+    </FolderCard>
   );
 };
 

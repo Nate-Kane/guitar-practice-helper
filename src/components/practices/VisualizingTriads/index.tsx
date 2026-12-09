@@ -21,6 +21,16 @@ const VisualizingTriads: FC = () => {
 
   return (
     <div className="w-full space-y-8">
+      {currentKey && (
+        <TriadsDisplay
+          currentKey={currentKey}
+          letter={letter}
+          accidental={accidental}
+          noteSpelling={noteSpelling}
+          showAllNotes={showAllNotes}
+        />
+      )}
+
       <KeyDisplay
         currentKey={currentKey}
         letter={letter}
@@ -36,16 +46,6 @@ const VisualizingTriads: FC = () => {
         onRegenerateKey={generateNewKey}
         showQuality
       />
-
-      {currentKey && (
-        <TriadsDisplay
-          currentKey={currentKey}
-          letter={letter}
-          accidental={accidental}
-          noteSpelling={noteSpelling}
-          showAllNotes={showAllNotes}
-        />
-      )}
     </div>
   );
 };

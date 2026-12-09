@@ -3,8 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { getPracticeBySlugOrId } from '../services/practiceService';
 import { Practice } from '../types/practice';
 import PracticeRenderer from '../components/practices/PracticeRenderer';
-import DirectionsSection from '../components/practices/sharedPracticeComponents/DirectionsSection';
-import PracticeTipsSection from '../components/practices/sharedPracticeComponents/PracticeTipsSection';
+import PracticeGuide from '../components/practices/sharedPracticeComponents/PracticeGuide';
 import { getPracticePath } from '../utils/slug';
 
 const PracticePage: FC = () => {
@@ -113,13 +112,8 @@ const PracticePage: FC = () => {
               {practice.title}
             </h1>
           </div>
+          <PracticeGuide directions={directions} tips={practiceTips} />
         </div>
-
-        {directions && <DirectionsSection directions={directions} />}
-
-        {practiceTips && practiceTips.length > 0 && (
-          <PracticeTipsSection tips={practiceTips} />
-        )}
 
         {/* Practice Content */}
         <PracticeRenderer practice={practice}/>
