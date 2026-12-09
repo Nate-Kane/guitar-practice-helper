@@ -108,6 +108,9 @@ const AdminGate: FC = () => {
             <NavLink to="/admin/content" className={tabClass}>
               Content
             </NavLink>
+            <NavLink to="/admin/progressions" className={tabClass}>
+              Progressions
+            </NavLink>
           </nav>
           <div className="flex items-center gap-3">
             <p className="text-xs text-amber-900/70 truncate max-w-[220px]">{user.email}</p>

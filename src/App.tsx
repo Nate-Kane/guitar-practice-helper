@@ -4,6 +4,7 @@ import PracticesPage from './pages/PracticesPage';
 import AdminPage from './pages/AdminPage';
 import BusinessPage from './pages/admin/BusinessPage';
 import ContentPage from './pages/admin/ContentPage';
+import ProgressionsPage from './pages/admin/ProgressionsPage';
 import StudentsPage from './pages/admin/StudentsPage';
 import PracticePage from './pages/PracticePage';
 import GuidedLessonsPage from './pages/GuidedLessonsPage';
@@ -29,6 +30,7 @@ const App: FC = () => {
               <Route path="business" element={<BusinessPage />} />
               <Route path="students" element={<StudentsPage />} />
               <Route path="content" element={<ContentPage />} />
+              <Route path="progressions" element={<ProgressionsPage />} />
             </Route>
           </Routes>
         </div>
