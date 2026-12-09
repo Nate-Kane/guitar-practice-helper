@@ -50,8 +50,8 @@ const OPEN_STRING_BORDER = '#6b4a3a';
 const OPEN_STRING_TEXT = '#e8dcc8';
 
 /**
- * One light marker for every pitch. Scale colors stay reserved for
- * "show me the notes of" so the full neck reads as a map, not a scale.
+ * Full-neck map. Naturals use the root green so C–B stand out from the
+ * sharps and flats, which stay on the light marker.
  */
 const ALL_NOTES_COLOR = '#f3ead7';
 
@@ -237,9 +237,10 @@ const FretboardDisplay: React.FC<FretboardDisplayProps> = ({
     if (!noteAtPosition) return null;
 
     if (showAllNotes) {
+      const isNatural = !noteAtPosition.includes('#');
       return {
         note: noteAtPosition,
-        color: ALL_NOTES_COLOR,
+        color: isNatural ? ROOT_COLOR : ALL_NOTES_COLOR,
         displayNote: spellChromatic(noteAtPosition, accidental === 'flat'),
       };
     }
