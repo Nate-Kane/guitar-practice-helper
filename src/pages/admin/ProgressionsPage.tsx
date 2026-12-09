@@ -1,5 +1,5 @@
 import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
-import { ADMIN_PAGE, BTN_PRIMARY } from '../../admin/ui';
+import { BTN_PRIMARY } from '../../admin/ui';
 import {
   PROGRESSIONS,
   PROGRESSION_MOODS,
@@ -19,6 +19,22 @@ const suitLabel = (progression: Progression) =>
 
 const chartTitle = (progression: Progression) =>
   `${suitLabel(progression)} · ${toneLabel(progression.tone)}`;
+
+const FEELINGS_KEY = 'progression-feelings';
+
+const loadFeelings = (): Record<string, string> => {
+  try {
+    const raw = localStorage.getItem(FEELINGS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') return {};
+    return Object.fromEntries(
+      Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+    );
+  } catch {
+    return {};
+  }
+};
 
 const filterButtonClass = (isSelected: boolean) =>
   `inline-flex h-9 cursor-pointer items-center rounded-lg px-3 text-sm font-medium transition-colors ${
@@ -59,44 +75,96 @@ const ProgressionBars: FC<{ progression: Progression; large?: boolean }> = ({ pr
   </div>
 );
 
-const PlayingCard: FC<{ progression: Progression; large?: boolean; children?: ReactNode }> = ({
-  progression,
-  large = false,
-  children,
-}) => (
-  <div
-    className={`relative flex w-fit max-w-full flex-col rounded-2xl text-stone-50 shadow-md ${
-      progression.tone === 'bright' ? 'bg-amber-900' : 'bg-[#2a1d18]'
-    } ${large ? 'px-4 py-4 sm:px-6 sm:py-5' : 'px-4 py-3'}`}
-  >
-    <div className="pointer-events-none absolute inset-2 rounded-xl border border-stone-50/30" aria-hidden="true" />
-    <div className={`relative z-10 flex items-start ${large ? 'gap-3 sm:gap-6' : 'gap-3'}`}>
-      <div className="shrink-0 leading-none">
-        <div className={`font-bold uppercase tracking-wide ${large ? 'text-base sm:text-xl' : 'text-xs'}`}>
-          {suitLabel(progression)}
-        </div>
-        <div className={`mt-1 text-stone-50/60 ${large ? 'text-xs sm:text-sm' : 'text-[10px]'}`}>
-          {toneLabel(progression.tone)}
-        </div>
-      </div>
-      <ProgressionBars progression={progression} large={large} />
-    </div>
-    {children}
-  </div>
+const FeelingField: FC<{
+  progression: Progression;
+  value: string;
+  large?: boolean;
+  onChange: (value: string) => void;
+}> = ({ progression, value, large = false, onChange }) => (
+  <input
+    value={value}
+    onChange={(event) => onChange(event.target.value)}
+    onBlur={(event) => onChange(event.target.value.trim())}
+    placeholder="A feeling"
+    aria-label={`Name for ${chartTitle(progression)}`}
+    maxLength={48}
+    className={`mt-2 w-full border-b border-stone-50/30 bg-transparent text-stone-50 placeholder:text-stone-50/40 focus:border-stone-50 focus:outline-none ${
+      large ? 'text-sm sm:text-base' : 'text-xs'
+    }`}
+  />
 );
 
+const PlayingCard: FC<{
+  progression: Progression;
+  feeling: string;
+  onFeelingChange: (value: string) => void;
+  onOpen?: () => void;
+  large?: boolean;
+  children?: ReactNode;
+}> = ({ progression, feeling, onFeelingChange, onOpen, large = false, children }) => {
+  const bars = <ProgressionBars progression={progression} large={large} />;
+  return (
+    <div
+      className={`relative flex w-fit max-w-full flex-col rounded-2xl text-stone-50 shadow-md ${
+        progression.tone === 'bright' ? 'bg-amber-900' : 'bg-[#2a1d18]'
+      } ${large ? 'px-4 py-4 sm:px-6 sm:py-5' : 'px-4 py-3'}`}
+    >
+      <div className="pointer-events-none absolute inset-2 rounded-xl border border-stone-50/30" aria-hidden="true" />
+      <div className={`relative z-10 flex items-start ${large ? 'gap-3 sm:gap-6' : 'gap-3'}`}>
+        <div className={`shrink-0 leading-none ${large ? 'w-28 sm:w-36' : 'w-24'}`}>
+          <div className={`font-bold uppercase tracking-wide ${large ? 'text-base sm:text-xl' : 'text-xs'}`}>
+            {suitLabel(progression)}
+          </div>
+          <div className={`mt-1 text-stone-50/60 ${large ? 'text-xs sm:text-sm' : 'text-[10px]'}`}>
+            {toneLabel(progression.tone)}
+          </div>
+          <FeelingField
+            progression={progression}
+            value={feeling}
+            large={large}
+            onChange={onFeelingChange}
+          />
+        </div>
+        {onOpen ? (
+          <button
+            type="button"
+            onClick={onOpen}
+            className="cursor-pointer rounded-md text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-50/70"
+            aria-label={`Enlarge ${chartTitle(progression)}`}
+          >
+            {bars}
+          </button>
+        ) : (
+          bars
+        )}
+      </div>
+      {children}
+    </div>
+  );
+};
+
 const ProgressionsPage: FC = () => {
-  const [mood, setMood] = useState<ProgressionMood | 'all'>('all');
-  const [tone, setTone] = useState<ProgressionTone | 'all'>('all');
+  const [mood, setMood] = useState<ProgressionMood>('happy');
+  const [tone, setTone] = useState<ProgressionTone>('bright');
   const [enlargedId, setEnlargedId] = useState<string | null>(null);
+  const [feelings, setFeelings] = useState<Record<string, string>>(loadFeelings);
+
+  useEffect(() => {
+    localStorage.setItem(FEELINGS_KEY, JSON.stringify(feelings));
+  }, [feelings]);
+
+  const setFeeling = (id: string, value: string) => {
+    setFeelings((current) => {
+      const next = { ...current };
+      if (value.trim() === '') delete next[id];
+      else next[id] = value;
+      return next;
+    });
+  };
 
   const visible = useMemo(
     () =>
-      PROGRESSIONS.filter((progression) => {
-        if (mood !== 'all' && progression.mood !== mood) return false;
-        if (tone !== 'all' && progression.tone !== tone) return false;
-        return true;
-      }),
+      PROGRESSIONS.filter((progression) => progression.mood === mood && progression.tone === tone),
     [mood, tone]
   );
 
@@ -124,8 +192,8 @@ const ProgressionsPage: FC = () => {
   }, [enlarged]);
 
   return (
-    <main className={ADMIN_PAGE}>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <main className="mx-auto w-full max-w-[1000px] px-4 pb-10">
+      <div className="flex flex-col gap-4 pt-8 pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-amber-900">Progressions</h1>
           <p className="mt-1 text-sm text-amber-800/80">
@@ -137,11 +205,8 @@ const ProgressionsPage: FC = () => {
         </button>
       </div>
 
-      <div className="space-y-3">
+      <div className="sticky top-0 z-30 -mx-4 space-y-3 border-b border-amber-900/10 bg-stone-50/95 px-4 py-3 backdrop-blur-sm">
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Mood">
-          <button type="button" className={filterButtonClass(mood === 'all')} aria-checked={mood === 'all'} role="radio" onClick={() => setMood('all')}>
-            All
-          </button>
           {PROGRESSION_MOODS.map((item) => (
             <button
               key={item.id}
@@ -156,9 +221,6 @@ const ProgressionsPage: FC = () => {
           ))}
         </div>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Bright or dark">
-          <button type="button" className={filterButtonClass(tone === 'all')} aria-checked={tone === 'all'} role="radio" onClick={() => setTone('all')}>
-            All
-          </button>
           {PROGRESSION_TONES.map((item) => (
             <button
               key={item.id}
@@ -172,23 +234,20 @@ const ProgressionsPage: FC = () => {
             </button>
           ))}
         </div>
+        <p className="text-sm text-amber-800/70">
+          {visible.length} {visible.length === 1 ? 'chart' : 'charts'}
+        </p>
       </div>
 
-      <p className="text-sm text-amber-800/70">
-        {visible.length} {visible.length === 1 ? 'chart' : 'charts'}
-      </p>
-
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3 pt-4">
         {visible.map((progression) => (
-          <button
+          <PlayingCard
             key={progression.id}
-            type="button"
-            onClick={() => setEnlargedId(progression.id)}
-            className="w-fit cursor-pointer rounded-2xl text-left transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-900 focus-visible:ring-offset-2"
-            aria-label={`Enlarge ${chartTitle(progression)}`}
-          >
-            <PlayingCard progression={progression} />
-          </button>
+            progression={progression}
+            feeling={feelings[progression.id] ?? ''}
+            onFeelingChange={(value) => setFeeling(progression.id, value)}
+            onOpen={() => setEnlargedId(progression.id)}
+          />
         ))}
       </div>
 
@@ -204,7 +263,12 @@ const ProgressionsPage: FC = () => {
             className="w-fit max-w-full"
             onClick={(event) => event.stopPropagation()}
           >
-            <PlayingCard progression={enlarged} large>
+            <PlayingCard
+              progression={enlarged}
+              large
+              feeling={feelings[enlarged.id] ?? ''}
+              onFeelingChange={(value) => setFeeling(enlarged.id, value)}
+            >
               <button
                 type="button"
                 onClick={() => setEnlargedId(null)}
